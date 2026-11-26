@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kelvin Hub Store — kelvinhub.store</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --dark: #0f172a;
+    --subbar: #1e293b;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --green: #16a34a;
+    --amber: #d97706;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); }
+  header { background: var(--dark); color: #fff; position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+  .topbar { max-width: 1200px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; cursor: pointer; }
+  .logo-kh { background: var(--primary); color: #fff; font-weight: 900; padding: 6px 9px; border-radius: 7px; letter-spacing: 0.5px; }
+  .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .nav-btn { background: #1e293b; color: #fff; border: 1px solid #334155; padding: 7px 12px; border-radius: 7px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .nav-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .badge { background: #fff; color: var(--dark); font-size: 0.75rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; }
+  .nav-btn.primary .badge { background: var(--dark); color: #fff; }
+  .controls-bar { background: var(--subbar); padding: 10px 16px; border-top: 1px solid #334155; }
+  .controls-inner { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .search-sort { display: flex; gap: 8px; flex-wrap: wrap; }
+  .search-sort input { flex: 1; min-width: 200px; padding: 9px 12px; border-radius: 7px; border: none; font-size: 0.92rem; }
+  .search-sort select { padding: 9px 12px; border-radius: 7px; border: none; background: #fff; color: var(--text); font-size: 0.88rem; font-weight: 600; }
+  .tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
+  .tab { background: #334155; color: #f8fafc; border: none; padding: 6px 13px; border-radius: 999px; font-size: 0.83rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .tab.active { background: var(--primary); color: #fff; }
+  .banner { max-width: 1200px; margin: 14px auto 0; padding: 0 16px; }
+  .banner-box { background: linear-gradient(120deg, #0f172a 0%, #172554 100%); color: #fff; border-radius: 10px; padding: 14px 16px; border-left: 5px solid var(--primary); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .banner-box p { font-size: 0.86rem; color: #e2e8f0; margin-top: 3px; }
+  .promo-pill { background: rgba(37,99,235,0.22); border: 1px solid var(--primary); color: #93c5fd; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }
+  .meta-bar { max-width: 1200px; margin: 12px auto 0; padding: 0 16px; display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+  main { max-width: 1200px; margin: 10px auto 32px; padding: 0 16px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (min-width: 768px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.15s, box-shadow 0.15s; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(15,23,42,0.08); }
+  .img-wrap { position: relative; background: #f8fafc; height: 150px; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; }
+  .img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .wish-btn { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,0.92); border: 1px solid #cbd5e1; border-radius: 50%; width: 32px; height: 32px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .wish-btn.saved { color: #e11d48; border-color: #fda4af; }
+  .card-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .cat-tag { font-size: 0.68rem; text-transform: uppercase; font-weight: 700; color: var(--primary-dark); letter-spacing: 0.4px; cursor: pointer; }
+  .prod-title { font-size: 0.9rem; font-weight: 700; line-height: 1.25; color: var(--text); cursor: pointer; }
+  .rating-line { font-size: 0.76rem; color: var(--amber); font-weight: 700; cursor: pointer; }
+  .rating-line span { color: var(--muted); font-weight: 600; }
+  .prod-spec { font-size: 0.74rem; color: var(--muted); line-height: 1.3; cursor: pointer; }
+  .price { font-size: 1rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+  .meta-sub { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; font-weight: 600; }
+  .stock { color: var(--green); }
+  .sold { color: var(--muted); }
+  .add-btn { margin-top: auto; width: 100%; background: var(--primary); color: #fff; border: none; padding: 9px; border-radius: 7px; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+  .add-btn:hover { background: var(--primary-dark); }
+  .drawer-backdrop, .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; z-index: 60; justify-content: flex-end; }
+  .modal-backdrop { justify-content: center; align-items: center; padding: 14px; }
+  .drawer { width: 100%; max-width: 390px; background: #fff; height: 100%; display: flex; flex-direction: column; padding: 16px; }
+  .modal { width: 100%; max-width: 480px; background: #fff; border-radius: 12px; max-height: 88vh; overflow-y: auto; padding: 18px; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .close-btn { background: #e2e8f0; border: none; border-radius: 6px; padding: 5px 10px; font-weight: 700; cursor: pointer; }
+  .cart-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .cart-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .qty-box { display: flex; align-items: center; gap: 6px; }
+  .qty-box button { width: 26px; height: 26px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 5px; font-weight: 700; cursor: pointer; }
+  .summary-box { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+  .total-line { font-size: 1.08rem; font-weight: 800; display: flex; justify-content: space-between; margin-top: 4px; }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+  .field label { font-size: 0.82rem; font-weight: 700; }
+  .field input, .field select { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.9rem; }
+  .promo-row { display: flex; gap: 8px; }
+  .promo-row input { flex: 1; }
+  .msg-note { font-size: 0.8rem; margin-bottom: 10px; font-weight: 600; }
+  .detail-hero { width: 100%; height: 210px; object-fit: cover; border-radius: 10px; background: #f1f5f9; margin-bottom: 12px; display: block; }
+  .spec-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: 0.84rem; line-height: 1.5; }
+  .spec-box ul { margin-left: 16px; margin-top: 4px; }
+  .review-card { border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; background: #fff; }
+  .review-head { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 3px; }
+  .review-text { font-size: 0.82rem; color: #334155; }
+  footer { background: var(--dark); color: #cbd5e1; text-align: center; padding: 20px 16px; font-size: 0.85rem; line-height: 1.6; }
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand" onclick="resetView()">
+      <span class="logo-kh">KH</span>
+      <span>Kelvin Hub Store</span>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn" onclick="toggleSavedFilter()">Saved <span class="badge" id="savedCount">0</span></button>
+      <button class="nav-btn" onclick="openOrders()">Orders <span class="badge" id="ordersCount">0</span></button>
+      <button class="nav-btn primary" onclick="openCart()">Cart <span class="badge" id="cartCount">0</span></button>
+    </div>
+  </div>
+  <div class="controls-bar">
+    <div class="controls-inner">
+      <div class="search-sort">
+        <input type="text" id="searchInput" placeholder="Search headsets, airpods, earbuds, power bank, charger, shoes..." oninput="render()">
+        <select id="sortSelect" onchange="render()">
+          <option value="featured">Sort: Featured</option>
+          <option value="low">Price: Low to High</option>
+          <option value="high">Price: High to Low</option>
+        </select>
+      </div>
+      <div class="tabs" id="categoryTabs">
+        <button class="tab active" data-cat="All" onclick="setCat('All', this)">All Items</button>
+        <button class="tab" data-cat="Earbuds & Audio" onclick="setCat('Earbuds & Audio', this)">Earbuds & Audio</button>
+        <button class="tab" data-cat="Power & Charging" onclick="setCat('Power & Charging', this)">Power & Charging</button>
+        <button class="tab" data-cat="Phones & Gear" onclick="setCat('Phones & Gear', this)">Phones & Gear</button>
+        <button class="tab" data-cat="Home & Kitchen" onclick="setCat('Home & Kitchen', this)">Home & Kitchen</button>
+        <button class="tab" data-cat="Sport & Formal" onclick="setCat('Sport & Formal', this)">Sport & Formal</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="banner">
+  <div class="banner-box">
+    <div>
+      <strong>Kelvin Hub Store — Test Sandbox (46 Items)</strong>
+      <p>Tap any item for specs, ratings & customer reviews. Compare options in Naira (₦).</p>
+    </div>
+    <div class="promo-pill">Use KELVIN10 (10% off) or FREEDEL</div>
+  </div>
+</div>
+
+<div class="meta-bar">
+  <span id="resultCount">Showing 46 items</span>
+  <span id="activeFilterLabel">Filter: All Items</span>
+</div>
+
+<main>
+  <div class="grid" id="productGrid"></div>
+</main>
+
+<div class="drawer-backdrop" id="cartBackdrop" onclick="if(event.target===this)closeCart()">
+  <div class="drawer">
+    <div class="row-between">
+      <h3>Shopping Cart</h3>
+      <button class="close-btn" onclick="closeCart()">Close</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="summary-box">
+      <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><strong id="cartSubtotal">₦0</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span>Delivery Fee</span><strong id="cartDelivery">₦1,500</strong></div>
+      <div class="total-line"><span>Estimated Total</span><span id="cartTotal">₦0</span></div>
+      <button class="add-btn" onclick="openCheckout()">Proceed to Checkout</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="checkoutBackdrop" onclick="if(event.target===this)closeCheckout()">
+  <div class="modal">
+    <div class="row-between">
+      <h3>Checkout — Kelvin Hub Store</h3>
+      <button class="close-btn" onclick="closeCheckout()">X</button>
+    </div>
+    <div class="field"><label>Full Name</label><input type="text" id="custName" placeholder="e.g. Kelvin Musa"></div>
+    <div class="field"><label>Phone Number</label><input type="tel" id="custPhone" placeholder="e.g. 08012345678"></div>
+    <div class="field"><label>Delivery Address</label><input type="text" id="custAddr" placeholder="Street, landmark, city"></div>
+    <div class="field">
+      <label>Promo Code</label>
+      <div class="promo-row">
+        <input type="text" id="promoInput" placeholder="KELVIN10 or FREEDEL">
+        <button class="nav-btn primary" type="button" onclick="applyPromo()">Apply</button>
+      </div>
+    </div>
+    <div class="msg-note" id="promoStatus"></div>
+    <div class="field">
+      <label>Payment Method</label>
+      <select id="payMethod">
+        <option value="Pay on Delivery">Pay on Delivery (Cash / Transfer on arrival)</option>
+        <option value="Bank Transfer">Direct Bank Transfer</option>
+      </select>
+    </div>
+    <div class="summary-box" style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;"><span>Discount</span><span id="chkDiscount">-₦0</span></div>
+      <div style="display:flex;justify-content:space-between;"><span>Delivery</span><span id="chkDelivery">₦1,500</span></div>
+      <div class="total-line"><span>Total to Pay</span><span id="chkTotal">₦0</span></div>
+    </div>
+    <button class="add-btn" onclick="placeOrder()">Place Order & Generate Receipt</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="infoBackdrop" onclick="if(event.target===this)closeInfo()">
+  <div class="modal" id="infoModalBox"></div>
+</div>
+
+<footer>
+  <strong>Kelvin Hub Store (kelvinhub.store)</strong><br>
+  © 2026 Kelvin Hub Store. All rights reserved. Prices in Nigerian Naira (₦).
+</footer>
+
+<script>
+const PHOTO_FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">' +
+  '<rect width="600" height="400" fill="#0f172a"/>' +
+  '<rect x="24" y="24" width="552" height="352" rx="16" fill="#1e293b" stroke="#2563eb" stroke-width="3"/>' +
+  '<text x="300" y="185" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="28" font-weight="800">KELVIN HUB STORE</text>' +
+  '<text x="300" y="225" text-anchor="middle" fill="#93c5fd" font-family="system-ui,sans-serif" font-size="16" font-weight="600">kelvinhub.store • Catalog Item</text>' +
+  '</svg>'
+);
+
+const P_AUDIO = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=75";
+const P_BUDS  = "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=75";
+const P_SPK   = "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=600&q=75";
+const P_PWR   = "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=600&q=75";
+const P_CHG   = "https://images.unsplash.com/photo-1587033411391-5d9e51cce126?auto=format&fit=crop&w=600&q=75";
+const P_CBL   = "https://images.unsplash.com/photo-1542751110-97427bbecf20?auto=format&fit=crop&w=600&q=75";
+const P_WCH   = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=75";
+const P_TECH  = "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=600&q=75";
+const P_HOME  = "https://images.unsplash.com/photo-1585515320310-259814833e62?auto=format&fit=crop&w=600&q=75";
+const P_SHOE  = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=75";
+const P_BAG   = "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=75";
+const P_GLS   = "https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=600&q=75";
+
+const DEFAULT_REVIEWS = [
+  { author: "Sadiq M.", stars: 5, text: "Tested this out and it delivers strong value for the price in Naira. Clean finish." },
+  { author: "Blessing O.", stars: 5, text: "Very practical for daily use. Battery and build quality match the description." },
+  { author: "Daniel K.", stars: 4, text: "Good performance overall. Came neatly packaged and ready to use straight away." },
+  { author: "Halima Y.", stars: 5, text: "Worth picking up if you want something reliable without overpaying." },
+  { author: "Victor E.", stars: 4, text: "Solid option in this price range. Works smoothly with my setup." }
+];
+
+const PRODUCTS = [
+  { id: 1,  name: "Budget Wireless Earbuds M10", cat: "Earbuds & Audio", price: 6200,  stock: 40, sold: 245, rating: 4.5, reviewCount: 58, spec: "LED charging case, auto-pair, clear calls", tags: "earbuds airpods audio headset wireless", img: P_BUDS },
+  { id: 2,  name: "AirPods 2nd Gen Style TWS Earbuds", cat: "Earbuds & Audio", price: 8500,  stock: 30, sold: 310, rating: 4.6, reviewCount: 74, spec: "Pop-up pairing, touch controls, pocket case", tags: "airpods earbuds audio bluetooth", img: P_BUDS },
+  { id: 3,  name: "Oraimo FreePods Lite TWS Earbuds", cat: "Earbuds & Audio", price: 11500, stock: 24, sold: 420, rating: 4.8, reviewCount: 92, spec: "ENC call noise reduction, 35hr total playtime", tags: "earbuds airpods audio wireless", img: P_BUDS },
+  { id: 4,  name: "AirPods Pro Style ANC Wireless Earbuds", cat: "Earbuds & Audio", price: 18500, stock: 16, sold: 190, rating: 4.7, reviewCount: 49, spec: "Active noise cancellation, transparency mode", tags: "airpods earbuds anc audio wireless", img: P_BUDS },
+  { id: 5,  name: "Sport Neckband Magnetic Earphones", cat: "Earbuds & Audio", price: 7800,  stock: 25, sold: 165, rating: 4.4, reviewCount: 33, spec: "Sweat-resistant workout fit, 18hr battery", tags: "earbuds headset earphones sport audio", img: P_BUDS },
+  { id: 6,  name: "Wired Stereo DJ & Studio Headset", cat: "Earbuds & Audio", price: 12500, stock: 21, sold: 130, rating: 4.6, reviewCount: 29, spec: "3.5mm jack, swivel earcups, studio sound", tags: "headsets headset headphones wired audio", img: P_AUDIO },
+  { id: 7,  name: "Foldable Wireless Over-Ear Headset", cat: "Earbuds & Audio", price: 17500, stock: 18, sold: 205, rating: 4.7, reviewCount: 44, spec: "Soft memory cushions, Bluetooth 5.3 + AUX", tags: "headsets headset headphones wireless audio", img: P_AUDIO },
+  { id: 8,  name: "RGB Gaming Headset with Boom Mic", cat: "Earbuds & Audio", price: 22000, stock: 14, sold: 150, rating: 4.6, reviewCount: 37, spec: "Surround sound, clear voice mic, volume dial", tags: "headsets headset headphones gaming mic", img: P_AUDIO },
+  { id: 9,  name: "JBL Tune 510BT Wireless Headphones", cat: "Earbuds & Audio", price: 29500, stock: 11, sold: 280, rating: 4.9, reviewCount: 81, spec: "Pure Bass sound, up to 40hr battery life", tags: "headsets headset headphones bass wireless", img: P_AUDIO },
+  { id: 10, name: "Studio ANC Over-Ear Pro Headset", cat: "Earbuds & Audio", price: 44000, stock: 8,  sold: 95,  rating: 4.8, reviewCount: 24, spec: "Deep noise cancellation, plush fit, fast charge", tags: "headsets headset headphones anc pro audio", img: P_AUDIO },
+  { id: 11, name: "Mini Portable Bluetooth Speaker", cat: "Earbuds & Audio", price: 11000, stock: 22, sold: 185, rating: 4.5, reviewCount: 41, spec: "FM/USB/TF card, punchy bass, 6hr playtime", tags: "speaker audio bluetooth sound bass", img: P_SPK },
+  { id: 12, name: "Heavy Bass Party Wireless Speaker", cat: "Earbuds & Audio", price: 26500, stock: 10, sold: 118, rating: 4.7, reviewCount: 31, spec: "Dual drivers, deep bass boost, long battery", tags: "speaker audio bluetooth sound party", img: P_SPK },
+
+  { id: 13, name: "Braided USB-C 100W Fast Cable (1.5m)", cat: "Power & Charging", price: 3800,  stock: 45, sold: 510, rating: 4.7, reviewCount: 104, spec: "Nylon braided jacket, fast data & charging", tags: "cable cord usb type-c charger", img: P_CBL },
+  { id: 14, name: "3-in-1 Multi Charging Cable (USB/C/L)", cat: "Power & Charging", price: 4500,  stock: 35, sold: 340, rating: 4.5, reviewCount: 67, spec: "Charges multiple devices from one cord", tags: "cable cord charger multi usb", img: P_CBL },
+  { id: 15, name: "20W USB-C PD Mini Wall Charger", cat: "Power & Charging", price: 5200,  stock: 32, sold: 290, rating: 4.6, reviewCount: 52, spec: "Compact fast plug for smartphones", tags: "charger adapter wall fast charge usb-c", img: P_CHG },
+  { id: 16, name: "33W Dual-Port Wall Fast Charger", cat: "Power & Charging", price: 6800,  stock: 30, sold: 365, rating: 4.8, reviewCount: 79, spec: "USB-C + USB-A fast adapter, surge safe", tags: "charger adapter fast charge dual port", img: P_CHG },
+  { id: 17, name: "65W GaN 3-Port Fast Charger", cat: "Power & Charging", price: 14500, stock: 19, sold: 175, rating: 4.8, reviewCount: 46, spec: "Powers phones, tablets & laptops fast", tags: "charger adapter gan fast charge laptop", img: P_CHG },
+  { id: 18, name: "100W Desktop Multi-Device Charger", cat: "Power & Charging", price: 23000, stock: 12, sold: 88,  rating: 4.7, reviewCount: 22, spec: "High-output station for multiple gadgets", tags: "charger adapter 100w fast station", img: P_CHG },
+  { id: 19, name: "10,000mAh Slim Pocket Power Bank", cat: "Power & Charging", price: 11000, stock: 27, sold: 260, rating: 4.6, reviewCount: 61, spec: "Slim pocket design, dual USB output", tags: "powerbank power bank battery slim charger", img: P_PWR },
+  { id: 20, name: "20,000mAh 22.5W Fast Power Bank", cat: "Power & Charging", price: 19000, stock: 22, sold: 490, rating: 4.9, reviewCount: 118, spec: "PD + QC 3.0 fast charge, LED display", tags: "powerbank power bank battery 20000mah", img: P_PWR },
+  { id: 21, name: "30,000mAh High-Capacity Power Bank", cat: "Power & Charging", price: 27500, stock: 12, sold: 215, rating: 4.8, reviewCount: 54, spec: "Multi-day power backup + built-in LED torch", tags: "powerbank power bank battery 30000mah", img: P_PWR },
+  { id: 22, name: "50,000mAh Heavy-Duty Power Station", cat: "Power & Charging", price: 39500, stock: 7,  sold: 76,  rating: 4.7, reviewCount: 19, spec: "Massive capacity, multiple outputs, digital screen", tags: "powerbank power bank battery 50000mah", img: P_PWR },
+
+  { id: 23, name: "Adjustable Desktop Phone & Tablet Stand", cat: "Phones & Gear", price: 5200,  stock: 28, sold: 230, rating: 4.6, reviewCount: 45, spec: "Foldable stand, anti-slip grip, tilt angle", tags: "stand holder desk phone tablet gear", img: P_TECH },
+  { id: 24, name: "Wireless Silent Mouse (2.4GHz)", cat: "Phones & Gear", price: 7500,  stock: 25, sold: 195, rating: 4.7, reviewCount: 38, spec: "Quiet click buttons, ergonomic shape", tags: "mouse wireless pc laptop gear tech", img: P_TECH },
+  { id: 25, name: "128GB High-Speed MicroSD Card", cat: "Phones & Gear", price: 13500, stock: 20, sold: 275, rating: 4.8, reviewCount: 63, spec: "Full HD video & file storage for phones/cams", tags: "memory card sd storage 128gb gear", img: P_TECH },
+  { id: 26, name: "Wireless Mouse + Slim Keyboard Set", cat: "Phones & Gear", price: 18500, stock: 17, sold: 142, rating: 4.6, reviewCount: 34, spec: "2.4GHz combo for laptop & desktop setup", tags: "keyboard mouse wireless pc laptop gear", img: P_TECH },
+  { id: 27, name: "1080p Webcam + Desk Ring Light Kit", cat: "Phones & Gear", price: 22000, stock: 12, sold: 108, rating: 4.5, reviewCount: 27, spec: "Clear video calls, built-in mic, light ring", tags: "webcam camera ring light streaming gear", img: P_TECH },
+  { id: 28, name: "Sport Fitness Smart Watch Band", cat: "Phones & Gear", price: 14500, stock: 20, sold: 170, rating: 4.6, reviewCount: 39, spec: "Step, sleep & heart-rate tracker, lightweight", tags: "watch smartwatch fitness sport band", img: P_WCH },
+  { id: 29, name: "Smartwatch Series 8 Call & Health", cat: "Phones & Gear", price: 21000, stock: 14, sold: 255, rating: 4.8, reviewCount: 68, spec: "Bluetooth calls, notifications, swappable strap", tags: "watch smartwatch fitness call band", img: P_WCH },
+  { id: 30, name: "Amoled Rugged GPS Smart Watch", cat: "Phones & Gear", price: 36000, stock: 9,  sold: 84,  rating: 4.9, reviewCount: 23, spec: "Bright display, durable bezel, workout modes", tags: "watch smartwatch sport rugged amoled", img: P_WCH },
+
+  { id: 31, name: "Mini USB Portable Juice Blender", cat: "Home & Kitchen", price: 12000, stock: 18, sold: 210, rating: 4.6, reviewCount: 47, spec: "Rechargeable cup blender for smoothies & shakes", tags: "blender kitchen juice smoothie appliance", img: P_HOME },
+  { id: 32, name: "Electric Stainless Kettle (1.8L)", cat: "Home & Kitchen", price: 14500, stock: 15, sold: 240, rating: 4.7, reviewCount: 55, spec: "Fast water boil, auto shut-off protection", tags: "kettle water boiler kitchen home appliance", img: P_HOME },
+  { id: 33, name: "Dry & Steam Non-Stick Pressing Iron", cat: "Home & Kitchen", price: 16500, stock: 14, sold: 188, rating: 4.7, reviewCount: 42, spec: "Smooth non-stick soleplate, temperature dial", tags: "iron pressing iron clothes home appliance", img: P_HOME },
+  { id: 34, name: "Multi-Speed Kitchen Counter Blender", cat: "Home & Kitchen", price: 26000, stock: 9,  sold: 160, rating: 4.8, reviewCount: 36, spec: "1.5L jar, heavy-duty motor, grinder mill", tags: "blender mixer kitchen appliance grinder", img: P_HOME },
+  { id: 35, name: "Digital Kitchen Weighing Scale", cat: "Home & Kitchen", price: 8500,  stock: 22, sold: 112, rating: 4.5, reviewCount: 25, spec: "Accurate gram/kg measurement for cooking/baking", tags: "scale kitchen cooking home appliance", img: P_HOME },
+  { id: 36, name: "Rechargeable Desk & Table Fan", cat: "Home & Kitchen", price: 24000, stock: 11, sold: 192, rating: 4.7, reviewCount: 48, spec: "Multi-speed quiet breeze, backup battery", tags: "fan cooling rechargeable home appliance", img: P_HOME },
+  { id: 37, name: "Handheld Garment Steamer", cat: "Home & Kitchen", price: 19500, stock: 13, sold: 126, rating: 4.6, reviewCount: 30, spec: "Fast wrinkle removal for shirts & formal wear", tags: "steamer iron clothes formal home appliance", img: P_HOME },
+  { id: 38, name: "Air Fryer Compact Family Basket", cat: "Home & Kitchen", price: 48000, stock: 6,  sold: 98,  rating: 4.9, reviewCount: 28, spec: "Crispy cooking with less oil, timer & temp control", tags: "airfryer air fryer kitchen cooking appliance", img: P_HOME },
+
+  { id: 39, name: "Classic UV400 Polarized Sunglasses", cat: "Sport & Formal", price: 7500,  stock: 32, sold: 270, rating: 4.6, reviewCount: 59, spec: "Sun protection lenses, clean everyday frame", tags: "glasses sunglasses eyewear formal sport", img: P_GLS },
+  { id: 40, name: "Designer Frame Eyewear Shades", cat: "Sport & Formal", price: 13500, stock: 18, sold: 154, rating: 4.7, reviewCount: 35, spec: "Structured frame style for formal & casual days", tags: "glasses sunglasses eyewear designer formal", img: P_GLS },
+  { id: 41, name: "Insulated Stainless Vacuum Flask (1L)", cat: "Sport & Formal", price: 9500,  stock: 25, sold: 225, rating: 4.8, reviewCount: 51, spec: "Keeps drinks hot/cold, leakproof sports lid", tags: "flask bottle thermos water sport", img: P_BAG },
+  { id: 42, name: "Water-Resistant Commuter Backpack", cat: "Sport & Formal", price: 14500, stock: 15, sold: 205, rating: 4.7, reviewCount: 46, spec: "Padded sleeve, sturdy zips, work & travel ready", tags: "bag backpack sling formal sport travel", img: P_BAG },
+  { id: 43, name: "Formal Leather-Look Messenger Bag", cat: "Sport & Formal", price: 19500, stock: 12, sold: 134, rating: 4.8, reviewCount: 32, spec: "Clean structured office & campus carry bag", tags: "bag briefcase messenger formal work", img: P_BAG },
+  { id: 44, name: "Lightweight Running & Gym Sneakers", cat: "Sport & Formal", price: 21500, stock: 20, sold: 265, rating: 4.8, reviewCount: 64, spec: "Breathable upper, cushioned sole for training", tags: "shoes sneakers footwear sport running gym", img: P_SHOE },
+  { id: 45, name: "Court & Streetwear Athletic Sneakers", cat: "Sport & Formal", price: 28000, stock: 14, sold: 178, rating: 4.7, reviewCount: 40, spec: "Supportive grip sole, modern sporty look", tags: "shoes sneakers footwear sport streetwear", img: P_SHOE },
+  { id: 46, name: "Smart Casual Formal Loafers", cat: "Sport & Formal", price: 32000, stock: 10, sold: 120, rating: 4.8, reviewCount: 29, spec: "Sharp finish for formal events & smart-casual wear", tags: "shoes loafers formal dress footwear", img: P_SHOE }
+];
+
+const DELIVERY_FEE = 1500;
+let activeCat = "All";
+let savedOnly = false;
+let appliedPromo = null;
+let cart = JSON.parse(localStorage.getItem("kh_cart") || "[]");
+let saved = JSON.parse(localStorage.getItem("kh_saved") || "[]");
+let orders = JSON.parse(localStorage.getItem("kh_orders") || "[]");
+let customReviews = JSON.parse(localStorage.getItem("kh_reviews") || "{}");
+
+const fmt = n => "₦" + Number(n || 0).toLocaleString("en-NG");
+
+function saveAll() {
+  localStorage.setItem("kh_cart", JSON.stringify(cart));
+  localStorage.setItem("kh_saved", JSON.stringify(saved));
+  localStorage.setItem("kh_orders", JSON.stringify(orders));
+  updateBadges();
+}
+
+function updateBadges() {
+  document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
+  document.getElementById("savedCount").textContent = saved.length;
+  document.getElementById("ordersCount").textContent = orders.length;
+}
+
+function setCat(cat, el) {
+  activeCat = cat;
+  savedOnly = false;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  if (el) el.classList.add("active");
+  render();
+}
+
+function toggleSavedFilter() {
+  savedOnly = !savedOnly;
+  render();
+}
+
+function resetView() {
+  activeCat = "All";
+  savedOnly = false;
+  document.getElementById("searchInput").value = "";
+  document.getElementById("sortSelect").value = "featured";
+  document.querySelectorAll(".tab").forEach((t, idx) => t.classList.toggle("active", idx === 0));
+  render();
+}
+
+function toggleSave(id) {
+  if (saved.includes(id)) saved = saved.filter(x => x !== id);
+  else saved.push(id);
+  saveAll();
+  render();
+}
+
+function normalizeToken(t) {
+  t = t.toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (t.endsWith("ies") && t.length > 4) return t.slice(0, -3) + "y";
+  if (t.endsWith("es") && t.length > 4) return t.slice(0, -2);
+  if (t.endsWith("s") && t.length > 3) return t.slice(0, -1);
+  return t;
+}
+
+function matchesSearch(p, rawQuery) {
+  if (!rawQuery || !rawQuery.trim()) return true;
+  const terms = rawQuery.trim().split(/\s+/).map(normalizeToken).filter(Boolean);
+  const haystack = [p.name, p.spec, p.cat, p.tags || ""].join(" ").toLowerCase();
+  const hayNorm = haystack.split(/\s+/).map(normalizeToken).join(" ") + " " + haystack;
+  return terms.every(term => hayNorm.includes(term));
+}
+
+function getProductReviews(p) {
+  const extra = Array.isArray(customReviews[p.id]) ? customReviews[p.id] : [];
+  const seeded = DEFAULT_REVIEWS.map((r, idx) => ({
+    author: r.author,
+    stars: idx === 2 ? Math.max(3, Math.round(p.rating - 0.5)) : r.stars,
+    text: `${p.name.split(" ")[0]} — ${r.text}`
+  }));
+  return [...extra, ...seeded];
+}
+
+function render() {
+  const q = document.getElementById("searchInput").value;
+  const sort = document.getElementById("sortSelect").value;
+  let list = PRODUCTS.filter(p => {
+    const matchCat = activeCat === "All" || p.cat === activeCat;
+    const matchSaved = !savedOnly || saved.includes(p.id);
+    return matchCat && matchSaved && matchesSearch(p, q);
+  });
+  if (sort === "low") list.sort((a, b) => a.price - b.price);
+  if (sort === "high") list.sort((a, b) => b.price - a.price);
+
+  document.getElementById("resultCount").textContent = `Showing ${list.length} item${list.length === 1 ? "" : "s"}`;
+  const parts = [];
+  if (savedOnly) parts.push("Saved Wishlist");
+  if (activeCat !== "All") parts.push(activeCat);
+  if (q && q.trim()) parts.push(`Search: "${q.trim()}"`);
+  document.getElementById("activeFilterLabel").textContent = "Filter: " + (parts.length ? parts.join(" • ") : "All Items");
+
+  const grid = document.getElementById("productGrid");
+  if (!list.length) {
+    grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:30px;color:#475569;">No matching items found. Try clearing your filter or search.</p>';
+    return;
+  }
+  grid.innerHTML = list.map(p => {
+    const isSaved = saved.includes(p.id);
+    const extraCount = Array.isArray(customReviews[p.id]) ? customReviews[p.id].length : 0;
+    const revTotal = p.reviewCount + extraCount;
+    return `<div class="card">
+      <div class="img-wrap" onclick="openProductDetail(${p.id})">
+        <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src=PHOTO_FALLBACK;">
+        <button class="wish-btn ${isSaved ? "saved" : ""}" onclick="event.stopPropagation();toggleSave(${p.id})" title="Save item">${isSaved ? "♥" : "♡"}</button>
+      </div>
+      <div class="card-body">
+        <span class="cat-tag" onclick="openProductDetail(${p.id})">${p.cat}</span>
+        <div class="prod-title" onclick="openProductDetail(${p.id})">${p.name}</div>
+        <div class="rating-line" onclick="openProductDetail(${p.id})">★ ${p.rating.toFixed(1)} <span>(${revTotal} reviews)</span></div>
+        <div class="prod-spec" onclick="openProductDetail(${p.id})">${p.spec}</div>
+        <div class="price">${fmt(p.price)}</div>
+        <div class="meta-sub">
+          <span class="stock">${p.stock} in stock</span>
+          <span class="sold">${p.sold} purchased</span>
+        </div>
+        <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function openProductDetail(id) {
+  const p = PRODUCTS.find(item => item.id === id);
+  if (!p) return;
+  const revs = getProductReviews(p);
+  const extraCount = Array.isArray(customReviews[p.id]) ? customReviews[p.id].length : 0;
+  const revTotal = p.reviewCount + extraCount;
+  const isSaved = saved.includes(p.id);
+
+  document.getElementById("infoModalBox").innerHTML = `
+    <div class="row-between">
+      <span class="cat-tag">${p.cat}</span>
+      <button class="close-btn" onclick="closeInfo()">X</button>
+    </div>
+    <img class="detail-hero" src="${p.img}" alt="${p.name}" onerror="this.onerror=null;this.src=PHOTO_FALLBACK;">
+    <h3 style="font-size:1.1rem;margin-bottom:4px;">${p.name}</h3>
+    <div class="rating-line" style="margin-bottom:8px;">★ ${p.rating.toFixed(1)} / 5.0 <span>(${revTotal} reviews • ${p.sold} purchased)</span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <span class="price" style="font-size:1.2rem;">${fmt(p.price)}</span>
+      <span class="stock" style="font-size:0.8rem;">${p.stock} in stock</span>
+    </div>
+
+    <div class="spec-box">
+      <strong>Product Specifications</strong>
+      <ul>
+        <li><strong>Features:</strong> ${p.spec}</li>
+        <li><strong>Category:</strong> ${p.cat}</li>
+        <li><strong>Purchases:</strong> ${p.sold}+ orders in sandbox catalog</li>
+        <li><strong>Item Code:</strong> KH-${String(p.id).padStart(3, "0")}</li>
+      </ul>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button class="add-btn" style="flex:2;" onclick="addToCart(${p.id});closeInfo();openCart();">Add to Cart</button>
+      <button class="nav-btn" style="flex:1;justify-content:center;color:#0f172a;background:#f1f5f9;" onclick="toggleSave(${p.id});openProductDetail(${p.id});">${isSaved ? "♥ Saved" : "♡ Save"}</button>
+    </div>
+
+    <div class="spec-box" style="margin-bottom:12px;">
+      <strong>Write a Customer Review</strong>
+      <div class="field" style="margin-top:8px;">
+        <label>Name</label>
+        <input type="text" id="revAuthor" placeholder="e.g. Kelvin">
+      </div>
+      <div class="field">
+        <label>Star Rating</label>
+        <select id="revStars">
+          <option value="5">★★★★★ (5 Stars)</option>
+          <option value="4">★★★★☆ (4 Stars)</option>
+          <option value="3">★★★☆☆ (3 Stars)</option>
+          <option value="2">★★☆☆☆ (2 Stars)</option>
+          <option value="1">★☆☆☆☆ (1 Star)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Review Comment</label>
+        <input type="text" id="revText" placeholder="Write your comment about this product...">
+      </div>
+      <button class="nav-btn primary" type="button" onclick="submitProductReview(${p.id})">Submit Review</button>
+    </div>
+
+    <div>
+      <strong style="font-size:0.9rem;display:block;margin-bottom:8px;">Customer Reviews (${revs.length} shown)</strong>
+      ${revs.map(r => `
+        <div class="review-card">
+          <div class="review-head"><span>${r.author}</span><span style="color:#d97706;">${"★".repeat(Number(r.stars || 5))}${"☆".repeat(5 - Number(r.stars || 5))}</span></div>
+          <div class="review-text">${r.text}</div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+  document.getElementById("infoBackdrop").style.display = "flex";
+}
+
+function submitProductReview(id) {
+  const author = (document.getElementById("revAuthor").value || "").trim() || "Verified Buyer";
+  const stars = Number(document.getElementById("revStars").value || 5);
+  const text = (document.getElementById("revText").value || "").trim();
+  if (!text) return alert("Please enter a review comment first.");
+  if (!Array.isArray(customReviews[id])) customReviews[id] = [];
+  customReviews[id].unshift({ author, stars, text });
+  localStorage.setItem("kh_reviews", JSON.stringify(customReviews));
+  render();
+  openProductDetail(id);
+}
+
+function addToCart(id) {
+  const prod = PRODUCTS.find(p => p.id === id);
+  if (!prod) return;
+  const found = cart.find(i => i.id === id);
+  if (found) {
+    if (found.qty >= prod.stock) return alert("Maximum available stock reached for this item.");
+    found.qty += 1;
+  } else {
+    cart.push({ id: prod.id, name: prod.name, price: prod.price, stock: prod.stock, qty: 1 });
+  }
+  saveAll();
+  renderCart();
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  const next = item.qty + delta;
+  if (next <= 0) cart = cart.filter(i => i.id !== id);
+  else if (next <= item.stock) item.qty = next;
+  saveAll();
+  renderCart();
+}
+
+function getTotals() {
+  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  let discount = 0;
+  let delivery = cart.length ? DELIVERY_FEE : 0;
+  if (appliedPromo === "KELVIN10") discount = Math.round(subtotal * 0.10);
+  if (appliedPromo === "FREEDEL") delivery = 0;
+  const total = Math.max(0, subtotal - discount + delivery);
+  return { subtotal, discount, delivery, total };
+}
+
+function renderCart() {
+  const box = document.getElementById("cartItems");
+  if (!cart.length) {
+    box.innerHTML = '<p style="color:#64748b;text-align:center;margin-top:24px;">Your cart is empty.</p>';
+  } else {
+    box.innerHTML = cart.map(i => `<div class="cart-item">
+      <div>
+        <div style="font-weight:700;font-size:0.88rem;">${i.name}</div>
+        <div style="font-size:0.8rem;color:#475569;">${fmt(i.price)} each</div>
+      </div>
+      <div class="qty-box">
+        <button onclick="changeQty(${i.id}, -1)">-</button>
+        <span>${i.qty}</span>
+        <button onclick="changeQty(${i.id}, 1)">+</button>
+      </div>
+    </div>`).join("");
+  }
+  const t = getTotals();
+  document.getElementById("cartSubtotal").textContent = fmt(t.subtotal);
+  document.getElementById("cartDelivery").textContent = fmt(t.delivery);
+  document.getElementById("cartTotal").textContent = fmt(t.total);
+}
+
+function openCart() { renderCart(); document.getElementById("cartBackdrop").style.display = "flex"; }
+function closeCart() { document.getElementById("cartBackdrop").style.display = "none"; }
+
+function openCheckout() {
+  if (!cart.length) return alert("Add at least one item to your cart first.");
+  closeCart();
+  updateCheckoutSummary();
+  document.getElementById("checkoutBackdrop").style.display = "flex";
+}
+function closeCheckout() { document.getElementById("checkoutBackdrop").style.display = "none"; }
+
+function applyPromo() {
+  const code = document.getElementById("promoInput").value.trim().toUpperCase();
+  const status = document.getElementById("promoStatus");
+  if (code === "KELVIN10" || code === "FREEDEL") {
+    appliedPromo = code;
+    status.style.color = "var(--green)";
+    status.textContent = "Applied promo code: " + code;
+  } else {
+    appliedPromo = null;
+    status.style.color = "#dc2626";
+    status.textContent = "Invalid code. Try KELVIN10 or FREEDEL.";
+  }
+  updateCheckoutSummary();
+}
+
+function updateCheckoutSummary() {
+  const t = getTotals();
+  document.getElementById("chkDiscount").textContent = "-" + fmt(t.discount);
+  document.getElementById("chkDelivery").textContent = fmt(t.delivery);
+  document.getElementById("chkTotal").textContent = fmt(t.total);
+}
+
+function placeOrder() {
+  const name = document.getElementById("custName").value.trim();
+  const phone = document.getElementById("custPhone").value.trim();
+  const addr = document.getElementById("custAddr").value.trim();
+  if (!name || !phone || !addr) return alert("Please enter your name, phone number, and delivery address.");
+  const t = getTotals();
+  const order = {
+    id: "KH-" + Math.floor(100000 + Math.random() * 900000),
+    date: new Date().toLocaleString("en-NG"),
+    name, phone, addr,
+    payment: document.getElementById("payMethod").value,
+    promo: appliedPromo || "None",
+    items: [...cart],
+    subtotal: t.subtotal,
+    discount: t.discount,
+    delivery: t.delivery,
+    total: t.total
+  };
+  orders.unshift(order);
+  cart = [];
+  appliedPromo = null;
+  document.getElementById("promoInput").value = "";
+  document.getElementById("promoStatus").textContent = "";
+  saveAll();
+  closeCheckout();
+  showReceipt(order);
+}
+
+function showReceipt(o) {
+  document.getElementById("infoModalBox").innerHTML = `
+    <div class="row-between"><h3>Order Receipt (${o.id})</h3><button class="close-btn" onclick="closeInfo()">X</button></div>
+    <p style="font-size:0.84rem;color:#475569;margin-bottom:10px;">Date: ${o.date}<br>Customer: <strong>${o.name}</strong> (${o.phone})<br>Address: ${o.addr}<br>Payment: <strong>${o.payment}</strong></p>
+    <div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-bottom:10px;">
+      ${o.items.map(i => `<div style="display:flex;justify-content:space-between;font-size:0.86rem;margin-bottom:4px;"><span>${i.name} x${i.qty}</span><strong>${fmt(i.price * i.qty)}</strong></div>`).join("")}
+    </div>
+    <div class="summary-box">
+      <div style="display:flex;justify-content:space-between;"><span>Discount (${o.promo})</span><span>-${fmt(o.discount)}</span></div>
+      <div style="display:flex;justify-content:space-between;"><span>Delivery</span><span>${fmt(o.delivery)}</span></div>
+      <div class="total-line"><span>Total Paid / Due</span><span>${fmt(o.total)}</span></div>
+    </div>`;
+  document.getElementById("infoBackdrop").style.display = "flex";
+}
+
+function openOrders() {
+  const box = document.getElementById("infoModalBox");
+  if (!orders.length) {
+    box.innerHTML = `<div class="row-between"><h3>Order History</h3><button class="close-btn" onclick="closeInfo()">X</button></div><p style="color:#64748b;">No orders placed yet.</p>`;
+  } else {
+    box.innerHTML = `<div class="row-between"><h3>Order History (${orders.length})</h3><button class="close-btn" onclick="closeInfo()">X</button></div>` +
+      orders.map(o => `<div style="border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.88rem;"><span>${o.id}</span><span>${fmt(o.total)}</span></div>
+        <div style="font-size:0.78rem;color:#64748b;margin:4px 0;">${o.date} • ${o.payment}</div>
+        <button class="nav-btn" style="color:#0f172a;background:#f1f5f9;" onclick='showReceipt(${JSON.stringify(o).replace(/'/g, "&apos;")})'>View Receipt</button>
+      </div>`).join("");
+  }
+  document.getElementById("infoBackdrop").style.display = "flex";
+}
+
+function closeInfo() { document.getElementById("infoBackdrop").style.display = "none"; }
+
+updateBadges();
+render();
+</script>
+</body>
+</html>
